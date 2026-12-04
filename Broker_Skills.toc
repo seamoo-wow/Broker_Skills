@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Broker Skills
+## IconTexture: Interface\Icons\INV_Sword_04
+## Notes: LibDataBroker plugin listing your character skills (weapons, armor, languages, class skills).
+## Author: Seamoo
+## Version: 1.0
+## OptionalDeps: Broker_Everything, ChocolateBar, Titan, Bazooka
+## SavedVariables: BrokerSkillsDB
+
+Broker_Skills.lua
