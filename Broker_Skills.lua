@@ -274,7 +274,22 @@ end
 
 function obj.OnEnter(frame) ShowPopup(frame) end
 function obj.OnLeave() end
+-- Left click opens the character sheet's Skills pane (the client names it SkillsFrame).
+local function OpenSkillsPane()
+  if not ToggleCharacter then return end
+  if not (CharacterFrame and CharacterFrame:IsShown()) then
+    ToggleCharacter("PaperDollFrame")
+  end
+  if CharacterFrame_ShowSubFrame then
+    CharacterFrame_ShowSubFrame("SkillsFrame")
+  end
+end
+
 function obj.OnClick(_, button)
+  if button ~= "RightButton" then
+    OpenSkillsPane()
+    return
+  end
   if button == "RightButton" then
     db.mode = (db.mode % MODE_COUNT) + 1
     Update()
