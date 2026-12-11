@@ -180,118 +180,37 @@ local function QueueUpdate()
 end
 
 ----------------------------------------------------------------
--- hover window (display only, so no secure/protected issues)
+-- hover tooltip: a GameTooltip, so EllesmereUI skins it like other tooltips
 ----------------------------------------------------------------
-local popup = CreateFrame("Frame", "BrokerSkillsPopup", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-popup:SetFrameStrata("TOOLTIP")
-popup:SetClampedToScreen(true)
-popup:EnableMouse(true)
-popup:Hide()
-if popup.SetBackdrop then
-  pcall(popup.SetBackdrop, popup, {
-    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 16, edgeSize = 14,
-    insets = { left = 3, right = 3, top = 3, bottom = 3 },
-  })
-  if popup.SetBackdropColor then popup:SetBackdropColor(0, 0, 0, 0.92) end
-end
-
-local popupAnchor
-local function IsOver(frame)
-  if frame.IsMouseOver then return frame:IsMouseOver() end
-  return MouseIsOver and MouseIsOver(frame)
-end
-
-popup:SetScript("OnUpdate", function(self, elapsed)
-  self.t = (self.t or 0) + elapsed
-  if self.t < 0.1 then return end
-  self.t = 0
-  if IsOver(self) or (popupAnchor and IsOver(popupAnchor)) then
-    self.grace = 0
-  else
-    self.grace = (self.grace or 0) + 0.1
-    if self.grace >= 0.3 then self:Hide() end
-  end
-end)
-
 local function OpenSkillsPane()
   if ToggleCharacter then ToggleCharacter("PaperDollFrame") end
 end
 
-local openButton = CreateFrame("Button", nil, popup)
-openButton:SetHeight(16)
-openButton.text = openButton:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-openButton.text:SetAllPoints()
-openButton.text:SetText("Open character sheet")
-openButton:SetScript("OnClick", OpenSkillsPane)
-openButton:Hide()
-
-local lines = {}
-local function GetLine(i)
-  local l = lines[i]
-  if l then return l end
-  l = {}
-  l.left = popup:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  l.right = popup:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  lines[i] = l
-  return l
-end
-
-RefreshPopup = function()
-  if not popup:IsShown() then return end
-  local LINE_H = 15
-  local y, idx, width = -10, 0, 150
-
-  local function Put(leftText, rightText, header)
-    idx = idx + 1
-    local l = GetLine(idx)
-    if header then y = y - (idx > 1 and 6 or 0) end
-    l.left:SetFontObject(header and GameFontNormal or GameFontHighlight)
-    l.left:ClearAllPoints()
-    l.left:SetPoint("TOPLEFT", popup, "TOPLEFT", 10, y)
-    l.left:SetText(leftText)
-    l.right:ClearAllPoints()
-    l.right:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -10, y)
-    l.right:SetText(rightText or "")
-    l.left:Show(); l.right:Show()
-    width = math.max(width, 10 + l.left:GetStringWidth() + 24 + l.right:GetStringWidth() + 10)
-    y = y - LINE_H
-  end
-
-  if #sections == 0 then
-    Put(HasAPI() and "No skills found." or "Skill functions not found on this client.", "", false)
-  end
-  for _, s in ipairs(sections) do
-    Put(s.name, "", true)
-    for _, v in ipairs(s.list) do Put(v.name, Fmt(v), false) end
-  end
-  for i = idx + 1, #lines do lines[i].left:Hide(); lines[i].right:Hide() end
-  y = y - 6
-  openButton:ClearAllPoints()
-  openButton:SetPoint("TOPLEFT", popup, "TOPLEFT", 10, y)
-  openButton:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -10, y)
-  openButton:Show()
-  y = y - LINE_H
-  popup:SetSize(width, -y + 8)
-end
-
-local function ShowPopup(anchor)
-  popupAnchor = anchor
-  popup.grace = 0
-  popup:ClearAllPoints()
+local function ShowTooltip(anchor)
+  GameTooltip:SetOwner(anchor, "ANCHOR_NONE")
+  GameTooltip:ClearAllPoints()
   local _, cy = anchor:GetCenter()
   if cy and cy > (UIParent:GetHeight() / 2) then
-    popup:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    GameTooltip:SetPoint("TOP", anchor, "BOTTOM", 0, -2)
   else
-    popup:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 2)
+    GameTooltip:SetPoint("BOTTOM", anchor, "TOP", 0, 2)
   end
-  popup:Show()
-  RefreshPopup()
+  GameTooltip:ClearLines()
+  if #sections == 0 then
+    GameTooltip:AddLine(HasAPI() and "No skills found." or "Skill functions not found on this client.", 1, 1, 1)
+  end
+  for _, s in ipairs(sections) do
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(s.name, 1, 0.82, 0)
+    for _, v in ipairs(s.list) do
+      GameTooltip:AddDoubleLine(v.name, Fmt(v), 1, 1, 1, 1, 1, 1)
+    end
+  end
+  GameTooltip:Show()
 end
 
-function obj.OnEnter(frame) ShowPopup(frame) end
-function obj.OnLeave() end
+function obj.OnEnter(frame) ShowTooltip(frame) end
+function obj.OnLeave() GameTooltip:Hide() end
 function obj.OnClick(_, button)
   if button == "RightButton" then
     db.mode = (db.mode % MODE_COUNT) + 1
