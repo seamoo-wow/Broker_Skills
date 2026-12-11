@@ -275,10 +275,25 @@ end
 function obj.OnEnter(frame) ShowPopup(frame) end
 function obj.OnLeave() end
 -- Left click opens the character sheet's Skills pane (the client names it SkillsFrame).
+local function IsSkillsTab(tab)
+  for _, key in ipairs({ "frame", "subFrame", "subframe", "name", "tooltipText", "tooltip" }) do
+    local value = tab[key]
+    if type(value) == "string" and value:lower():find("skill", 1, true) then return true end
+  end
+  return false
+end
+
 local function OpenSkillsPane()
   if not ToggleCharacter then return end
   if not (CharacterFrame and CharacterFrame:IsShown()) then
     ToggleCharacter("PaperDollFrame")
+  end
+  for i = 1, 10 do
+    local tab = _G["PaperDollSidebarTab" .. i]
+    if tab and IsSkillsTab(tab) then
+      tab:Click()
+      return
+    end
   end
   if CharacterFrame_ShowSubFrame then
     CharacterFrame_ShowSubFrame("SkillsFrame")
