@@ -286,17 +286,17 @@ end
 local function OpenSkillsPane()
   if not ToggleCharacter then return end
   if not (CharacterFrame and CharacterFrame:IsShown()) then
-    ToggleCharacter("PaperDollFrame")
+    securecall(ToggleCharacter, "PaperDollFrame")
   end
   for i = 1, 10 do
     local tab = _G["PaperDollSidebarTab" .. i]
     if tab and IsSkillsTab(tab) then
-      tab:Click()
+      securecall(tab.Click, tab)
       return
     end
   end
   if CharacterFrame_ShowSubFrame then
-    CharacterFrame_ShowSubFrame("SkillsFrame")
+    securecall(CharacterFrame_ShowSubFrame, "SkillsFrame")
   end
 end
 
