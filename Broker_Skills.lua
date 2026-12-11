@@ -215,6 +215,18 @@ popup:SetScript("OnUpdate", function(self, elapsed)
   end
 end)
 
+local function OpenSkillsPane()
+  if ToggleCharacter then ToggleCharacter("PaperDollFrame") end
+end
+
+local openButton = CreateFrame("Button", nil, popup)
+openButton:SetHeight(16)
+openButton.text = openButton:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+openButton.text:SetAllPoints()
+openButton.text:SetText("Open character sheet")
+openButton:SetScript("OnClick", OpenSkillsPane)
+openButton:Hide()
+
 local lines = {}
 local function GetLine(i)
   local l = lines[i]
@@ -255,6 +267,12 @@ RefreshPopup = function()
     for _, v in ipairs(s.list) do Put(v.name, Fmt(v), false) end
   end
   for i = idx + 1, #lines do lines[i].left:Hide(); lines[i].right:Hide() end
+  y = y - 6
+  openButton:ClearAllPoints()
+  openButton:SetPoint("TOPLEFT", popup, "TOPLEFT", 10, y)
+  openButton:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -10, y)
+  openButton:Show()
+  y = y - LINE_H
   popup:SetSize(width, -y + 8)
 end
 
@@ -278,6 +296,8 @@ function obj.OnClick(_, button)
   if button == "RightButton" then
     db.mode = (db.mode % MODE_COUNT) + 1
     Update()
+  else
+    OpenSkillsPane()
   end
 end
 
